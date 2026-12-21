@@ -1,0 +1,3 @@
+clip_id,parent_clip_id,status,prompt_reference,single_change,model_version,seed,aspect_ratio,requested_duration_s,observed_duration_s,start_check,contact_check,hold_check,sound_check,decision
+A01,,planned,README baseline,baseline,,,16:9,5,,,,,,
+B01,A01,planned,README revision,Lock camera and retain counter-edge position,,,16:9,5,,,,,,

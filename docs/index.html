@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shot Notes · Video credit calculator and CSV guide</title>
+  <meta name="description" content="Plan takes, compare camera directions and estimate the remaining Muse Video credits for a shot log. Run the same calculation from CSV in Python or Rust.">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #202d2a; background: #f7f7f1; font: 16px/1.55 Inter, system-ui, sans-serif; }
+    main, header, footer { width: min(920px, 92%); margin: auto; }
+    header, footer, .bar, .summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    header, footer { padding: 22px 0; font-size: 14px; }
+    header { border-bottom: 1px solid #c8cfc9; }
+    header b { display: flex; gap: 10px; align-items: center; }
+    header b::before { content: ""; width: 25px; height: 18px; background: repeating-linear-gradient(115deg,#175846 0 5px,transparent 5px 8px); }
+    a { color: #17604a; text-underline-offset: 3px; }
+    h1, h2 { line-height: 1.12; letter-spacing: -.045em; }
+    h1 { font-size: clamp(35px, 6vw, 62px); margin: 48px 0 12px; }
+    h2 { font-size: 27px; margin: 0; }
+    p { max-width: 73ch; margin: 12px 0; }
+    .planner { margin: 30px 0 44px; border: 1px solid #ccd3ca; border-radius: 16px; overflow: hidden; background: white; }
+    .summary { background: #104c3c; color: white; padding: 22px 26px; font-variant-numeric: tabular-nums; }
+    .summary strong { color: #d3f59a; font-size: 32px; letter-spacing: -.035em; }
+    .bar, .row { padding: 16px 24px; }
+    .row { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr auto; align-items: end; gap: 16px; border-bottom: 1px solid #e2e7e0; }
+    label { display: grid; gap: 5px; font-weight: 600; font-size: 13px; min-width: 0; }
+    input, select, button { border: 1px solid #b9c6bf; border-radius: 7px; color: inherit; background: white; height: 42px; padding: 0 10px; font: inherit; }
+    input, select { width: 100%; min-width: 0; font-weight: 400; font-size: 16px; }
+    button { cursor: pointer; font-size: 14px; font-weight: 600; }
+    button:hover { background: #eaf4df; }
+    button:disabled { cursor: default; opacity: .5; }
+    .bar button:first-child { background: #175846; color: white; padding: 0 18px; }
+    article { border-top: 1px solid #ccd3ca; padding: 28px 0; }
+    pre { overflow: auto; padding: 18px; border-radius: 10px; color: #eef7ef; background: #1c302b; }
+    code { font: 14px/1.65 "SFMono-Regular", Consolas, monospace; }
+    footer { border-top: 1px solid #ccd3ca; }
+    @media(max-width: 680px) {
+      .row { grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px; }
+      .row button { grid-column: 2; height: 34px; }
+      .summary, .bar { padding: 15px; }
+      h1 { margin-top: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <b>Muse Video / Shot Notes</b>
+    <a href="https://github.com/musevideoai/muse-video-shot-notes">GitHub repository ↗</a>
+  </header>
+  <main>
+    <h1>Plan your video credits</h1>
+    <p>Each planned take costs four credits per second at the <a href="https://muse-video.ai/">Muse Video</a> 2.0 rate. Mark finished takes as done to see how many credits you still need.</p>
+    <section class="planner" aria-label="Shot budget calculator">
+      <div class="summary" aria-live="polite"><strong id="cost"></strong><span id="duration"></span></div>
+      <div id="shots"></div>
+      <div class="bar">
+        <button id="add">+ Add take</button>
+        <button id="reset">Reset example</button>
+        <button id="download">Download CSV ↓</button>
+      </div>
+    </section>
+    <article>
+      <h2>Compare two camera directions</h2>
+      <p>In A01, a hand sets a paper bag on a counter and leaves the frame. Listen for a soft rustle when the bag lands. In B01, repeat the prompt with one extra sentence.</p>
+      <blockquote>Keep the camera locked and the horizontal edge of the counter in the same position throughout the shot.</blockquote>
+      <p>Hold the duration and aspect ratio constant. Watch the counter edge as the bag settles. If it drifts, the camera moved too. Compare the sound separately so you can tell which part of the take improved.</p>
+      <p>Two five-second takes require 40 credits. Mark A01 as done and the remaining estimate falls to 20. Changing the frame from 16:9 to 9:16 keeps the same cost unless you add another take.</p>
+    </article>
+    <article>
+      <h2>Check the same CSV in a terminal</h2>
+      <p>Download your plan as <code>shot-log.csv</code>. The four columns are <code>clip_id</code>, <code>status</code>, <code>aspect_ratio</code> and <code>requested_duration_s</code>. Each ID must be unique. Planned takes accept whole seconds from 4 through 30.</p>
+      <p>With Python 3.10 or later, run these commands in a virtual environment from the folder containing your CSV.</p>
+      <pre><code>python -m pip install muse-video-shot-notes
+python -m muse_video_shot_notes shot-log.csv</code></pre>
+      <p>With Rust and Cargo, you can also pipe a CSV into the command using <code>-</code> in place of a file name.</p>
+      <pre><code>cargo install muse-video-shot-notes
+muse-video-shot-notes shot-log.csv</code></pre>
+      <p>The calculator runs in your browser. Download your changes before leaving the page. Check the current rate before generating a batch.</p>
+    </article>
+  </main>
+  <footer>
+    <a href="https://pypi.org/project/muse-video-shot-notes/">Python package</a>
+    <a href="https://docs.rs/muse-video-shot-notes/latest/muse_video_shot_notes/">Rust API reference</a>
+    <a href="https://github.com/musevideoai/muse-video-shot-notes/blob/main/shot-log.csv">Full CSV template</a>
+  </footer>
+  <template id="take">
+    <div class="row">
+      <label>Clip ID<input required maxlength="48" pattern="[A-Za-z0-9_][A-Za-z0-9_.\-]*" title="Start with a letter, number or underscore. Dots and hyphens are also allowed after the first character."></label>
+      <label>Status<select><option value="planned">Planned</option><option value="done">Done</option></select></label>
+      <label>Frame<select><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>21:9</option></select></label>
+      <label>Seconds<input type="number" value="5" min="4" max="30" required></label>
+      <button>Remove</button>
+    </div>
+  </template>
+  <script>
+    const shots = document.querySelector('#shots');
+    const download = document.querySelector('#download');
+    const cost = document.querySelector('#cost');
+    const duration = document.querySelector('#duration');
+    let nextId = 1;
+
+    function summarize() {
+      const ids = new Set();
+      const records = [];
+      let planned = 0;
+      let seconds = 0;
+      for (const row of shots.children) {
+        const [id, status, ratio, length] = row.querySelectorAll('input, select');
+        id.setCustomValidity(ids.has(id.value) ? 'Clip IDs must be unique.' : '');
+        ids.add(id.value);
+        row.querySelector('button').disabled = shots.children.length === 1;
+        if (status.value === 'planned') {
+          planned++;
+          seconds += length.valueAsNumber;
+        }
+        records.push([id.value, status.value, ratio.value, length.valueAsNumber].join(','));
+      }
+      const invalid = shots.querySelector(':invalid');
+      download.disabled = Boolean(invalid);
+      cost.textContent = invalid ? 'Check your plan' : (seconds * 4) + ' credits';
+      duration.textContent = invalid ? invalid.validationMessage : planned + ' planned · ' + seconds + ' seconds';
+      return records;
+    }
+
+    function addTake(id) {
+      const row = document.querySelector('#take').content.firstElementChild.cloneNode(true);
+      row.querySelector('input').value = id;
+      row.querySelector('button').onclick = () => {
+        row.remove();
+        summarize();
+      };
+      shots.append(row);
+      summarize();
+    }
+
+    function resetExample() {
+      shots.replaceChildren();
+      nextId = 1;
+      addTake('A01');
+      addTake('B01');
+    }
+
+    shots.addEventListener('input', summarize);
+    document.querySelector('#reset').onclick = resetExample;
+    document.querySelector('#add').onclick = () => {
+      const ids = new Set([...shots.querySelectorAll('input:not([type])')].map(input => input.value));
+      while (ids.has('Take' + nextId)) nextId++;
+      addTake('Take' + nextId++);
+    };
+    download.onclick = () => {
+      const records = summarize();
+      if (download.disabled) return;
+      const header = 'clip_id,status,aspect_ratio,requested_duration_s';
+      const blob = new Blob([[header, ...records].join('\r\n') + '\r\n'], {type: 'text/csv;charset=utf-8'});
+      const link = document.createElement('a');
+      link.download = 'shot-log.csv';
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
+    resetExample();
+  </script>
+</body>
+</html>

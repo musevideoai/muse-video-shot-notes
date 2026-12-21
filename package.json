@@ -1,0 +1,26 @@
+{
+  "name": "muse-video-shot-notes",
+  "version": "0.1.0",
+  "description": "Validate a Muse Video shot log and estimate credits for planned takes from CSV.",
+  "homepage": "https://muse-video.ai/",
+  "author": "Muse Video",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "muse-video-shot-notes": "cli.js"
+  },
+  "files": [
+    "cli.js",
+    "shot-log.csv"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "csv-parse": "6.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/musevideoai/muse-video-shot-notes.git"
+  }
+}

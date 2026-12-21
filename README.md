@@ -2,17 +2,49 @@
 
 This repository contains a shot log and a worked example for comparing short text-to-video drafts. [Muse Video](https://muse-video.ai/) is a browser-based text-to-video tool with generated sound. You can use the log with any generator or with clips you already have.
 
+## Estimate credits for the two-shot example
+
+With Node.js 20 or later, run these commands in a local copy of [this repository](https://github.com/musevideoai/muse-video-shot-notes). The CLI reads your CSV locally.
+
+```sh
+npm install --ignore-scripts
+node cli.js shot-log.csv
+```
+
+The example compares two five-second takes of a paper bag landing on a counter. The second take adds a locked-camera instruction. Each planned take counts once, including revisions.
+
+```text
+A01  16:9  5s  20 credits
+B01  16:9  5s  20 credits
+Planned: 2 | Skipped: 0
+Estimated: 10s at 4 credits/s = 40 credits
+```
+
+If you already generated A01, change its status to done. The remaining estimate drops to 20 credits. Check the skipped count for misspelled statuses.
+
+## Plan your own takes
+
+Use one row per take. Keep a unique clip_id and a nonempty status on every row. Only planned rows (case insensitive) enter the estimate.
+
+- aspect_ratio accepts 16:9, 9:16, 1:1, 4:3, 3:4 and 21:9.
+- requested_duration_s accepts whole seconds from 4 through 30.
+- Extra columns such as prompt_reference and observed_duration_s are ignored.
+
+A malformed CSV, missing required column, duplicate ID or invalid planned setting stops the calculation with a nonzero exit code.
+
+The estimate uses the Muse Video 2.0 rate of four credits per second with sound. Check the generator for current pricing before running a batch. The tool does not submit prompts or access your balance.
+
 ## Start with one question
 
 A clip can look better overall even when it misses the change you asked for. Suppose you want the camera to hold still while a paper bag settles on a counter. One revision adds an instruction to lock the camera, changes the lighting, and swaps room tone for music. If the new clip feels calmer, you have several plausible explanations and no easy way to choose between them.
 
 Give each revision one question. Here, it might be **does a clearer camera instruction keep the counter in the same position while the bag moves?** Decide how you'll judge that before generating. Look for the horizontal edge of the counter on either side of the bag. Its height in the frame should stay roughly constant while the bag comes to rest. If you want the sound of paper meeting the counter, keep that cue in both prompts and measure it separately.
 
-![Two shot cards share the subject, duration, frame and sound. One card changes only the camera instruction. A checklist below marks where to inspect start, contact and hold.](shot-comparison.png)
+![Two shot cards share the subject, duration, frame and sound. One card changes only the camera instruction. A checklist below marks where to inspect start, contact and hold.](https://raw.githubusercontent.com/musevideoai/muse-video-shot-notes/main/shot-comparison.png)
 
 ## Set up the log
 
-Copy [shot-log.csv](shot-log.csv) into your own project or open it in your spreadsheet app. The two example rows are planning records. They have no output measurements because the example clips were not generated. Add separate rows for any attempts you run.
+Copy [shot-log.csv](https://github.com/musevideoai/muse-video-shot-notes/blob/main/shot-log.csv) into your own project or open it in your spreadsheet app. The two example rows are planning records. They have no output measurements because the example clips were not generated. Add separate rows for any attempts you run.
 
 | Column | What to record |
 | --- | --- |
@@ -52,4 +84,4 @@ The better take depends on the sequence it has to serve. If the counter must lin
 
 When neither take works, add a row for the next candidate and point it at the version you want to revise. Keep useful prompts and observations from discarded clips. A short record of why a take was dropped can save you from spending time on the same change a week later.
 
-This repository contains workflow notes and a template. The example describes a proposed test and does not report generation results.
+The example describes a proposed test and does not report generation results.
